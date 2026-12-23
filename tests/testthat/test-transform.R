@@ -269,3 +269,42 @@ test_that("inset boxes are available for plot maps", {
     fixed = TRUE
   )
 })
+
+test_that("find_boundary_file excludes Hokkaido subprefecture files", {
+  tmp_same <- tempfile("jpmap-find-same-")
+  dir.create(tmp_same)
+  on.exit(unlink(tmp_same, recursive = TRUE), add = TRUE)
+  file.create(file.path(tmp_same, c(
+    "N03-20240101_01_subprefecture.shp",
+    "N03-20240101_01.shp",
+    "N03-20240101_01_subprefecture.geojson",
+    "N03-20240101_01.geojson"
+  )))
+  expect_equal(basename(find_boundary_file(tmp_same)), "N03-20240101_01.shp")
+
+  tmp_nested <- tempfile("jpmap-find-nested-")
+  dir.create(file.path(tmp_nested, "a"), recursive = TRUE)
+  dir.create(file.path(tmp_nested, "b"), recursive = TRUE)
+  on.exit(unlink(tmp_nested, recursive = TRUE), add = TRUE)
+  file.create(file.path(tmp_nested, "a", "N03-20240101_01_subprefecture.shp"))
+  file.create(file.path(tmp_nested, "b", "N03-20240101_01.shp"))
+  expect_equal(basename(find_boundary_file(tmp_nested)), "N03-20240101_01.shp")
+
+  tmp_geojson <- tempfile("jpmap-find-geojson-")
+  dir.create(tmp_geojson)
+  on.exit(unlink(tmp_geojson, recursive = TRUE), add = TRUE)
+  file.create(file.path(tmp_geojson, c(
+    "N03-20240101_01_subprefecture.shp",
+    "N03-20240101_01.geojson"
+  )))
+  expect_equal(basename(find_boundary_file(tmp_geojson)), "N03-20240101_01.geojson")
+
+  tmp_only_sub <- tempfile("jpmap-find-subonly-")
+  dir.create(tmp_only_sub)
+  on.exit(unlink(tmp_only_sub, recursive = TRUE), add = TRUE)
+  file.create(file.path(tmp_only_sub, c(
+    "N03-20240101_01_subprefecture.shp",
+    "N03-20240101_01_subprefecture.geojson"
+  )))
+  expect_error(find_boundary_file(tmp_only_sub), "No readable boundary file was found")
+})
