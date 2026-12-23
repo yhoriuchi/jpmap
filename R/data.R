@@ -840,6 +840,9 @@ find_boundary_file <- function(path) {
     full.names = TRUE,
     ignore.case = TRUE
   )
+  candidates <- candidates[
+    !grepl("_subprefecture[.](shp|geojson|gpkg|gml)$", basename(candidates), ignore.case = TRUE)
+  ]
   if (length(candidates) == 0) {
     stop("No readable boundary file was found in the downloaded archive.", call. = FALSE)
   }
